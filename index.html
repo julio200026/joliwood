@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOLIWOOD | Restaurante Turístico</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f3ed;color:#172b3a}
+header{background:#082d43;color:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.logo{font-size:27px;font-weight:bold;color:#e7bd68}
+nav a{color:white;text-decoration:none;margin:8px}
+.hero{min-height:390px;background:linear-gradient(#001d30a8,#001d30a8),url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600') center/cover;display:flex;align-items:center;justify-content:center;text-align:center;color:white;padding:35px}
+.hero h1{font-size:48px;margin:10px}
+.hero p{font-size:19px}
+section{padding:40px 7%}
+h2{text-align:center;color:#123e55}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.plato{background:white;border-radius:14px;padding:20px;box-shadow:0 3px 12px #0001}
+.plato h3{margin-bottom:8px;color:#123e55}
+.precio{font-size:22px;color:#a47727;font-weight:bold}
+button{border:0;border-radius:8px;padding:12px 17px;background:#b68a3b;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#8b6426}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccc;border-radius:7px;font-size:15px}
+.carrito,.pedido{max-width:700px;margin:20px auto;background:white;padding:22px;border-radius:12px}
+.item{display:flex;justify-content:space-between;gap:12px;margin:12px 0;border-bottom:1px solid #ddd;padding-bottom:10px}
+footer{background:#082d43;color:white;text-align:center;padding:25px}
+a{color:inherit}
+.total{font-size:23px;font-weight:bold;color:#a47727}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">JOLIWOOD</div>
+  <nav>
+    <a href="#inicio">Inicio</a>
+    <a href="#carta">Carta</a>
+    <a href="#pedido">Pedidos</a>
+    <a href="#ubicacion">Ubicación</a>
+  </nav>
+</header>
+
+<div class="hero" id="inicio">
+  <div>
+    <h1>JOLIWOOD</h1>
+    <p>Sabores del Titicaca, tradición e innovación</p>
+    <p>Restaurante turístico en Juli – Puno</p>
+    <a href="#carta"><button>Ver nuestra carta</button></a>
+  </div>
+</div>
+
+<section id="carta">
+<h2>Nuestra carta</h2>
+<p style="text-align:center">Disfruta de nuestra gastronomía típica y moderna.</p>
+<div class="menu" id="menu"></div>
+</section>
+
+<section>
+<h2>Tu pedido</h2>
+<div class="carrito">
+  <div id="carrito">Aún no has seleccionado platos.</div>
+  <p class="total" id="total">Total: S/ 0.00</p>
+  <button onclick="vaciar()">Vaciar carrito</button>
+</div>
+</section>
+
+<section id="pedido">
+<h2>Datos para realizar tu pedido</h2>
+<div class="pedido">
+  <label>Nombre del cliente</label>
+  <input id="nombre" placeholder="Escribe tu nombre" required>
+
+  <label>Teléfono (opcional)</label>
+  <input id="telefono" placeholder="Tu número de contacto">
+
+  <label>Modalidad de atención</label>
+  <select id="modalidad">
+    <option>Atención en mesa</option>
+    <option>Recojo en restaurante</option>
+    <option>Delivery (sujeto a confirmación)</option>
+  </select>
+
+  <label>Método de pago</label>
+  <select id="pago">
+    <option>Yape (coordinación por WhatsApp)</option>
+    <option>Plin (coordinación por WhatsApp)</option>
+    <option>Transferencia bancaria</option>
+    <option>Efectivo</option>
+  </select>
+
+  <label>Observaciones</label>
+  <textarea id="notas" rows="3" placeholder="Indica alguna preferencia o consulta"></textarea>
+
+  <button onclick="enviarPedido()" style="width:100%">Enviar pedido por WhatsApp</button>
+  <p style="font-size:13px;color:#666">El restaurante confirmará la disponibilidad y los datos de pago por WhatsApp. Esta página no realiza cobros automáticos.</p>
+</div>
+</section>
+
+<section id="ubicacion">
+<h2>Encuéntranos</h2>
+<p style="text-align:center">Ubicación referencial: Playa San Juan, Juli, Puno.</p>
+<p style="text-align:center">
+<a href="https://www.google.com/maps/search/?api=1&query=-16.20306261%2C-69.461501" target="_blank">
+<button>Ver ubicación en Google Maps</button>
+</a>
+</p>
+</section>
+
+<footer>
+<h3>JOLIWOOD</h3>
+<p>Sabores que nacen de nuestra tierra y se disfrutan frente al Lago Titicaca.</p>
+<p>Pedidos: WhatsApp 990 807 060</p>
+</footer>
+
+<script>
+const platos = [
+ {nombre:"Pollo a la plancha",detalle:"Papas fritas y ensalada de lechuga",precio:35},
+ {nombre:"Chicharrón de cerdo",detalle:"Papas andinas, camote y ensalada",precio:35},
+ {nombre:"Costillar de alpaca",detalle:"Papas fritas y ensalada",precio:35},
+ {nombre:"Queso frito",detalle:"Papas andinas, maíz y ensalada",precio:25},
+ {nombre:"Trucha frita",detalle:"Papas fritas y/o sancochadas más ensalada",precio:35}
+];
+let carrito = {};
+
+function mostrarMenu(){
+ document.getElementById("menu").innerHTML=platos.map((p,i)=>`
+ <article class="plato">
+ <h3>${p.nombre}</h3>
+ <p>${p.detalle}</p>
+ <p class="precio">S/ ${p.precio.toFixed(2)}</p>
+ <button onclick="agregar(${i})">Agregar al pedido</button>
+ </article>`).join("");
+}
+function agregar(i){
+ carrito[i]=(carrito[i]||0)+1;
+ actualizar();
+}
+function cambiar(i,valor){
+ carrito[i]=Math.max(0,(carrito[i]||0)+valor);
+ if(carrito[i]===0)delete carrito[i];
+ actualizar();
+}
+function actualizar(){
+ let html="";
+ let total=0;
+ Object.keys(carrito).forEach(k=>{
+  let p=platos[k],cantidad=carrito[k],subtotal=p.precio*cantidad;
+  total+=subtotal;
+  html+=`<div class="item"><div><b>${p.nombre}</b><br>S/ ${p.precio.toFixed(2)} x ${cantidad}<br>Subtotal: S/ ${subtotal.toFixed(2)}</div>
+  <div><button onclick="cambiar(${k},-1)">−</button> <button onclick="cambiar(${k},1)">+</button></div></div>`;
+ });
+ document.getElementById("carrito").innerHTML=html||"Aún no has seleccionado platos.";
+ document.getElementById("total").textContent="Total: S/ "+total.toFixed(2);
+}
+function vaciar(){carrito={};actualizar();}
+function enviarPedido(){
+ if(Object.keys(carrito).length===0){alert("Agrega al menos un plato.");return;}
+ let nombre=document.getElementById("nombre").value.trim();
+ if(!nombre){alert("Escribe tu nombre.");return;}
+ let total=0,detalle="";
+ Object.keys(carrito).forEach(k=>{
+  let p=platos[k],cant=carrito[k],sub=p.precio*cant;
+  total+=sub;
+  detalle+=`• ${p.nombre} x ${cant} = S/ ${sub.toFixed(2)}%0A`;
+ });
+ let telefono=document.getElementById("telefono").value;
+ let modalidad=document.getElementById("modalidad").value;
+ let pago=document.getElementById("pago").value;
+ let notas=document.getElementById("notas").value;
+ let mensaje=`Hola, JOLIWOOD. Quiero realizar un pedido:%0A%0ACliente: ${nombre}%0ATeléfono: ${telefono||"No indicado"}%0A%0A${detalle}%0ATOTAL: S/ ${total.toFixed(2)}%0A%0AModalidad: ${modalidad}%0AMétodo de pago: ${pago}%0AObservaciones: ${notas||"Ninguna"}%0A%0APor favor, confirmar disponibilidad e instrucciones de pago.`;
+ window.open("https://wa.me/51990807060?text="+encodeURIComponent(decodeURIComponent(mensaje)),"_blank");
+}
+mostrarMenu();
+</script>
+</body>
+</html>
